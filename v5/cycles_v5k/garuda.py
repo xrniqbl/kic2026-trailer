@@ -72,7 +72,7 @@ def bulu(J, pangkal, arah, muka, L, W, tulang, rentang=(0., 0.), nada=.5, lengku
         for i in range(-nx, nx + 1):
             u = i / nx
             sisi = W * (1 + asim * (1 if u > 0 else -1)) * w * u
-            p = V(pangkal) + y * (L * t) + x * (sisi + serong * L * t * t) + z * (lengkung * L * (math.sin(t * math.pi * .62) * .55 - .55 * t * t) - W * .32 * u * u * w)
+            p = V(pangkal) + y * (L * t) + x * (sisi + serong * L * t * t) + z * (lengkung * L * (math.sin(t * math.pi * .62) * .55 - .55 * t * t) - W * .22 * u * u * w)
             v.append(p)
             uv.append((.5 + u / 2, t))
             sf.append((nada, acak, campur(rentang[0], rentang[1], t), min(1, L / 2.)))
@@ -80,6 +80,21 @@ def bulu(J, pangkal, arah, muka, L, W, tulang, rentang=(0., 0.), nada=.5, lengku
     m = 2 * nx + 1
     f = [(j * m + i, j * m + i + 1, (j + 1) * m + i + 1, (j + 1) * m + i) for j in range(ny) for i in range(2 * nx)]
     J.tambah(v, f, uv, sf, bb, mat)
+    # Serabut tepi mengikuti arah dan bobot helai induk. Tambahkan hanya di sekitar wajah.
+    if V(pangkal).y > 1.05 and nx >= 2 and W > .007:
+        rng = random.Random(acak)
+        for sign in (-1, 1):
+            for j in range(3,ny):
+                if rng.random() < .25:
+                    continue
+                i = j*m + nx + sign*(nx-1)
+                a = v[i].lerp(v[i+sign],rng.uniform(.3,.8))
+                b = v[i+sign] + y*(L*rng.uniform(.06,.21)) + z*(W*rng.uniform(.04,.18))
+                uj = b + x*(sign*W*rng.uniform(.05,.23)) + y*(L*.08)
+                lebar = x*(W*rng.uniform(.014,.042))
+                J.tambah([a-lebar,a+lebar,b+lebar*.6,b-lebar*.6,uj], [(0,1,2,3),(3,2,4)],
+                         [(.60,.57),(.72,.57),(.78,.81),(.66,.81),(.77,.95)],
+                         [sf[i]]*5,[bb[i]]*2+[bb[i+m]]*3,mat)
 
 
 def tabung(J, titik, jari, tulang, nada=.4, seg=16, mat=1, tutup=True):
@@ -105,7 +120,7 @@ def tabung(J, titik, jari, tulang, nada=.4, seg=16, mat=1, tutup=True):
 
 # potongan badan: y, z, setengah lebar, setengah tinggi
 BADAN = [(-1.00, .02, .07, .055), (-.80, .01, .15, .12), (-.52, -.02, .27, .24), (-.18, -.06, .385, .355), (.16, -.06, .450, .420), (.44, -.03, .456, .432), (.66, .055, .355, .352),
-         (.84, .135, .300, .292), (1.00, .227, .265, .255), (1.15, .35, .190, .195), (1.29, .40, .184, .182), (1.42, .41, .160, .152), (1.53, .39, .115, .110), (1.60, .37, .070, .070)]
+         (.84, .135, .300, .292), (1.00, .227, .265, .255), (1.15, .35, .190, .195), (1.29, .40, .184, .182), (1.42, .41, .160, .152), (1.49, .394, .121, .118), (1.536, .383, .065, .064)]
 
 
 def kulit(y):
@@ -168,24 +183,146 @@ def susun_terbang():
     for i in range(11):                                      # primer di tangan, terbuka seperti jari
         t = i / 10
         a = math.radians(campur(-66, 9, t ** .92))
-        F.append((f"p{i}", PERGELANGAN.lerp(UJUNG, .04 + .94 * t) + V((0, -.03 * (1 - t), 0)), V((math.cos(a), math.sin(a), 0)), campur(1.30, 1.42, math.sin(math.pi * (.25 + .60 * t))) + .28 * math.sin(math.pi * min(1, t * 1.02)), campur(.105, .085, t), campur(.5, 1, ss(t, 0, .35)), 3, .58 + .42 * t))
+        F.append((f"p{i}", PERGELANGAN.lerp(UJUNG, .04 + .94 * t) + V((0, -.03 * (1 - t), 0)), V((math.cos(a), math.sin(a), 0)), campur(1.30, 1.42, math.sin(math.pi * (.25 + .60 * t))) + .28 * math.sin(math.pi * min(1, t * 1.02)), campur(.152, .113, t), campur(.5, 1, ss(t, 0, .35)), 3, .58 + .42 * t))
     return F
+
+
+def wajah(J):
+    """Bentuk dalam ruang kepala sebelum pembesaran. Pertahankan indeks material ekspor GPU."""
+    kep = lambda t, p=None: [("kepala", 1.)]
+
+    def bidang(baris, mat, balik=False, lingkar=False):
+        # Tiap baris berisi (titik, uv, nada). Penampang melingkar tanpa duplikasi sambungan.
+        n = len(baris[0])
+        titik, uv, sifat = zip(*(v for b in baris for v in b))
+        muka = []
+        for j in range(len(baris) - 1):
+            for i in range(n if lingkar else n - 1):
+                a, b = j*n + i, j*n + (i+1) % n
+                f = (a, b, b+n, a+n)
+                muka.append(f[::-1] if balik else f)
+        J.tambah(list(titik), muka, list(uv), [(x, .5, 0., .3) for x in sifat],
+                 [kep(0)] * len(titik), mat)
+
+    def rahang(profil, bawah=False):
+        # Lebar maksimum dekat bibir. Punggung cembung, sisi dalam hampir rata.
+        P, R = rapat([(0, y, z) for y, z, a, b in profil], [(a,b) for y,z,a,b in profil], 6)
+        baris = []
+        for j, ((_,y,z), (a,b)) in enumerate(zip(P, R)):
+            t = j/(len(P)-1)
+            row = []
+            for i in range(48):
+                q = math.tau*i/48
+                h = math.sin(q)
+                x = a*math.cos(q)*(1-.21*max(0,h))
+                tinggi = b*h*(1 if h > 0 else .085)
+                # Di ujung, punggung menjorok ke depan agar kait tidak melipat ke dalam.
+                maju = 0. if bawah else max(0,h)*ss(t,.56,.84)*min(.044,1.27*b)
+                row.append(((x,y+maju,z + (-tinggi if bawah else tinggi)), (i/48,t), .76 if bawah else .95))
+            baris.append(row)
+        bidang(baris, 2, balik=not bawah, lingkar=True)
+
+    rahang([(1.424,.364,.115,.052), (1.488,.349,.117,.113), (1.542,.353,.101,.136),
+            (1.599,.354,.079,.127), (1.662,.342,.058,.096), (1.675,.309,.035,.067),
+            (1.678,.284,.019,.036), (1.683,.251,.001,.001)])
+    rahang([(1.424,.351,.110,.045), (1.488,.334,.113,.053), (1.542,.338,.095,.053),
+            (1.599,.340,.073,.043), (1.641,.334,.050,.029), (1.676,.312,.002,.002)], True)
+    for sx in (-1, 1):
+        # Garis gelap di antara kedua rahang.
+        jalur = [(sx*x,y,z) for x,y,z in ((.144,1.416,.364),(.121,1.474,.344),(.102,1.542,.345),
+                                            (.079,1.599,.347),(.055,1.643,.338),(.031,1.675,.316))]
+        tabung(J, *rapat(jalur, [(.002,.003),(.006,.006),(.004,.007),(.003,.006),(.003,.004),(.001,.001)]), kep, .02, 12)
+        # Cekungan lubang hidung dan bibir tanduk yang mengelilinginya.
+        pusat = V((sx*.085,1.554,.412))
+        luar = V((sx*.86,.39,.33)).normalized()
+        depan = V((-sx*.43,.89,.19)).normalized()
+        atas = luar.cross(depan)*sx
+        cincin = []
+        for r,h in ((.025,.000),(.65,.001),(1.,.004),(1.18,.005),(1.55,-.004)):
+            row = []
+            for i in range(36):
+                q = math.tau*i/36
+                p = pusat + luar*h + depan*(r*.019*math.cos(q)) + atas*(r*.009*math.sin(q))
+                row.append((p,(i/36,.34),.65))
+            cincin.append(row)
+        bidang(cincin[:3],1,sx>0,True)
+        bidang(cincin[2:],2,sx>0,True)
+
+        # Kornea cembung dengan koordinat radial. Pupil dan iris berbagi satu permukaan.
+        c = V((sx*.133,1.448,.441))
+        n = V((sx*.744,.668,0)).normalized()
+        h = V((-n.y*sx,abs(n.x),0))
+        z = V((0,0,1))
+        kornea = []
+        for j in range(17):
+            r = max(.0001,j/16)
+            row = []
+            for i in range(64):
+                q = math.tau*i/64
+                u,v = r*math.cos(q),r*math.sin(q)
+                p = c + h*(u*.040) + z*(v*.040) + n*(.010+.020*math.sqrt(1-.94*r*r))
+                row.append((p,(.5+u*.5,.5+v*.5),r))
+            kornea.append(row)
+        bidang(kornea,3,sx>0,True)
+
+        # Kelopak membentuk bukaan miring dan menyatu dengan pelipis.
+        for tanda in (1,-1):
+            lipatan = []
+            for j,(lebar,tinggi,tebal,rona) in enumerate(((.041,.022,.001,.025),(.044,.026,.006,.17),
+                                                           (.049,.032,.005,.40),(.062,.046,-.003,.21),
+                                                           (.079,.067,-.028,.09))):
+                row = []
+                for i in range(49):
+                    u = i/24-1
+                    a = math.sqrt(max(0,1-u*u))
+                    x = lebar*u
+                    y = -.010*u + tanda*(.0002+a*tinggi*(1 if tanda>0 else 1.28))
+                    d = .010 + .020*math.sqrt(max(.04,1-.94*((x/.040)**2+(y/.040)**2)))
+                    p = c + h*x + z*y + n*(d+tebal)
+                    row.append((p,(i/48,j/4),rona))
+                lipatan.append(row)
+            bidang(lipatan,1,sx*tanda<0)
+        # Tulang alis, alur dari pangkal paruh ke pelipis.
+        alis = [(sx*x,y,z0) for x,y,z0 in ((.053,1.535,.472),(.101,1.505,.467),(.145,1.468,.480),
+                                           (.167,1.421,.495),(.167,1.369,.502),(.143,1.311,.507))]
+        tabung(J,*rapat(alis,[(.011,.012),(.019,.016),(.020,.015),(.017,.013),(.015,.014),(.007,.006)]),kep,.42,20)
+        # Bulu pendek sepanjang tepi pelipis menutup peralihan kulit ke bulu kepala.
+        for k in range(24):
+            t = k/23
+            p = V((sx*(.094+.090*t),1.525-.12*t,.475+.030*t))
+            for j in range(3):
+                q = p + V((sx*j*.004, .002*j, -.006*j))
+                bulu(J,q,V((sx*(.81-.77*t),-1,.23-.09*t)),V((sx,.62,.46)),
+                     .045+.030*t,.008,kep,(0,.05),.94-.17*j,.048,nx=2,ny=6,meruncing=.55)
+        for k in range(22):
+            t = k/21
+            p = c + h*(.050-.093*t) - z*(.041+.005*math.sin(math.pi*t)-.012*t) + n*.016
+            bulu(J,p,V((sx*(.73-.59*t),-1,-.36+.39*t)),n,.052+.034*t,.009,kep,(0,.05),
+                 .69-.20*t,.09,nx=2,ny=6,meruncing=.48)
+        for k in range(7):
+            for j in range(4):
+                p = V((sx*(.072+.019*j+.009*k),1.526-.014*k-.013*j,.467+.009*k+.004*j))
+                d = V((sx*(.60-.08*k),-1,.22+.026*k))
+                bulu(J,p,d,V((sx*.65,.45,1)),.072+.006*k,.012,kep,(0,.05),
+                     .98-.06*j,.07,nx=2,ny=7,ujung=.65,meruncing=.53)
 
 
 def bangun(geometri=False):
     """Bangun mesh dan rangka. Mengembalikan (rig, objek, data untuk gerak)."""
+    rnd.seed(45)
     J, T = Jaring(), {}                                      # T: nama tulang -> titik kepala di pose diam
     for n, p in (("badan", (0, 0, 0)), ("leher1", (0, .62, .06)), ("leher2", (0, .90, .21)), ("kepala", (0, 1.13, .34)), ("jambul", (0, 1.24, .52))):
         T[n] = V(p)
     # badan dasar
-    Y = [campur(-1.0, 1.6, i / 40) for i in range(41)]
+    Y = [campur(-1.0, BADAN[-1][0], i / 80) for i in range(81)]
     tabung(J, [(0, y, kulit(y)[0]) for y in Y], [kulit(y)[1:] for y in Y], lambda t, p: bobot_badan(p.y), .25, 28)
     # sisik bulu badan, dari ekor ke kepala, makin kecil dan rapat ke kepala; menempel tepat di permukaan badan
     y, baris = -.92, 0
-    while y < 1.585:
+    while y < 1.527:
         z0, a, b = kulit(y)
         kecil = ss(y, .30, 1.10)
-        L, W = campur(.34, .110, kecil), campur(.058, .022, kecil)
+        muka = ss(y, 1.14, 1.51)
+        L, W = campur(.34, .125, kecil) - .062*muka, campur(.058, .020, kecil) - .010*muka
         n = max(12, int(2 * math.pi * (a + b) / 2 / (W * 1.22)))
         for i in range(n):
             q = 2 * math.pi * (i + .5 * (baris % 2)) / n + rnd.uniform(-.03, .03)
@@ -194,37 +331,22 @@ def bangun(geometri=False):
             d = (p1 - p).normalized()
             nrm = (permukaan(y, q + .05) - permukaan(y, q - .05)).cross(d)
             nrm = (nrm if nrm.dot(p - V((0, y, z0))) > 0 else -nrm).normalized()
-            if y > 1.47 and abs(math.cos(q)) < .62:           # tempat paruh
+            if yy > 1.474 and p.z < .475 and p.z > .288:
                 continue
-            bulu(J, p + nrm * .004, d + nrm * (campur(.10, .15, kecil) + rnd.uniform(0, .05)), nrm, L * rnd.uniform(.76, 1.24), W * rnd.uniform(.8,1.21), lambda t, w=bobot_badan(y): w,
-                 (0, .06), campur(.30, .74, kecil) + rnd.uniform(-.08, .08), .038, nx=2, ny=6, ujung=.7, meruncing=.62)
+            if ((yy-1.451)/.055)**2 + ((p.z-.441)/.048)**2 < 1 and abs(p.x) > .090:
+                continue
+            bulu(J, p + nrm * .003, d + nrm * (campur(.085, .052, kecil) + rnd.uniform(0, .034)), nrm,
+                 L * rnd.uniform(.78, 1.24), W * rnd.uniform(.84,1.21), lambda t, w=bobot_badan(y): w,
+                 (0, .06), campur(.31, .76, kecil) + rnd.uniform(-.13, .14), .035, nx=2, ny=7, ujung=.65, meruncing=.66)
         y += L * .235
         baris += 1
-    # paruh berkait: lebih pendek dan tidak menjuntai sampai bawah rahang
-    kep = lambda t, p: [("kepala", 1.)]
-    tabung(J, *rapat([(0, 1.49, .398), (0, 1.545, .404), (0, 1.605, .399), (0, 1.655, .373), (0, 1.688, .330), (0, 1.700, .288), (0, 1.694, .256), (0, 1.684, .238)],
-                     [(.086, .080), (.074, .072), (.059, .062), (.044, .050), (.030, .036), (.018, .023), (.008, .010), (.001, .001)]), kep, .9, 20, 2)
-    tabung(J, *rapat([(0, 1.49, .322), (0, 1.548, .316), (0, 1.598, .305), (0, 1.636, .298)], [(.062, .030), (.050, .025), (.031, .016), (.003, .002)]), kep, .8, 14, 2)
-    for sx in (-1, 1):
-        c = V((sx * .150, 1.440, .461))                      # mata duduk di permukaan kepala, menonjol sedikit
-        # Rongga gelap, iris, pupil, dan pantulan kornea. Cincin mata paling besar supaya terlihat dari jauh.
-        arah = V((sx*.57,.82,.024)).normalized()
-        for r, panjang, jarak, m in ((.049,.020,.004,1),(.038,.014,.024,3),(.021,.005,.036,1),(.007,.003,.042,3)):
-            K = np.linspace(-1.55,1.55,13)
-            titik = c + arah * jarak + (V((0,-.005,.009)) if r<.01 else V())
-            tabung(J,[titik+arah*(panjang*math.sin(q)) for q in K],
-                   [(r*math.cos(q),r*math.cos(q)) for q in K],kep,.25,20,m)
-        # Lubang hidung pada kedua sisi pangkal paruh
-        pp = V((sx*.068,1.583,.427))
-        tabung(J,[pp + V((0,u*.016,.0)) for u in (-1,0,1)],[(.002,.001),(.008,.007),(.001,.001)],kep,.08,10,1)
-        for k in range(3):                                   # alis: lebih sedikit dan lebih pendek, tidak menutupi mata
-            bulu(J, V((sx * (.098 + .014 * k), 1.512 - .026 * k, .487 + .005 * k)), V((sx * .40, -1, .10 + .022 * k)), V((sx * .3, 0, 1)), .085 + .014 * k, .019, lambda t: [("kepala", 1.)], (0, .05), .95, .16, nx=2, ny=6)
+    wajah(J)
     # jambul
-    for i in range(15):
-        t = i / 14 * 2 - 1
+    for i in range(31):
+        t = i / 30 * 2 - 1
         k = 1 - abs(t)
-        bulu(J, V((t * .085, 1.34 - .10 * abs(t) - .05 * (i % 2), .565 - .02 * abs(t))), V((t * .42, -1, .35 + .44 * k)), V((t * .3, .6, 1)), .34 + .40 * k + .06 * (i % 2), .034,
-             lambda t_, : [("kepala", 1 - ss(t_, .05, .55)), ("jambul", ss(t_, .05, .55))], (0, .5), .95, -.34, nx=2, ny=10, ujung=.5, meruncing=.8)
+        bulu(J, V((t * .119, 1.34 - .10 * abs(t) - .05 * (i % 2), .565 - .02 * abs(t))), V((t * .42, -1, .18 + .50 * k)), V((t * .3, .6, 1)), .23 + .45 * k + .08 * (i % 3), .031,
+             lambda t_, : [("kepala", 1 - ss(t_, .05, .55)), ("jambul", ss(t_, .05, .55))], (0, .5), .81 + .16 * (i % 2), .37, nx=3, ny=16, ujung=.5, meruncing=.8)
     terbang = susun_terbang()
     for s, sx in (("R", 1), ("L", -1)):
         M = (lambda p: V(p)) if sx > 0 else (lambda p: V((-p[0], p[1], p[2])))
@@ -248,7 +370,7 @@ def bangun(geometri=False):
         for i, (n, p, d, L, W, _, _, r) in enumerate(terbang):
             T[n + s], T[n + s + "u"] = M(p), M(p + d.normalized() * L * .42)
             bulu(J, M(p + V((0, 0, .004 * (i % 3)))), M(d), V((0, 0, 1)), L, W, lambda t, a=n + s: [(a, 1 - ss(t, .22, .80)), (a + "u", ss(t, .22, .80))], (r * .55, min(1, r * .62 + .42)),
-                 .55 + .25 * r, .045, asim=(-.38 if n[0] == "p" else -.16) * sx, celah=.42 if n[0] == "p" and i > 21 else 0, nx=4, ny=22, ujung=.22)
+                 .55 + .25 * r, .045, asim=(-.38 if n[0] == "p" else -.16) * sx, celah=.34 if n[0] == "p" and i > 21 else 0, nx=5, ny=32, ujung=.22)
         # penutup: beberapa lapis di punggung dan perut sayap
         for sisi in (1, -1):
             for lapis, (jumlah, mundur, pj, lb, angkat) in enumerate(((40, .10, .52, .072, .030), (44, .045, .36, .060, .052), (48, .00, .25, .050, .070), (50, -.045, .17, .042, .078))):
@@ -273,7 +395,7 @@ def bangun(geometri=False):
                 h, w = campur(.10, .030, u / 3), campur(.13, .06, u / 3)
                 p = garis_sayap(u) + V((0, w * math.cos(q) - .048, h * math.sin(q)))
                 nr = V((0, math.cos(q), math.sin(q) * 1.3)).normalized()
-                bulu(J, M(p), M(V((.30, -.55 * abs(math.sin(q)) - .10, .9 * math.copysign(1, q) * math.cos(q)))) + M(nr) * .12, M(nr), campur(.125, .085, u / 3) * rnd.uniform(.9, 1.1), campur(.036, .025, u / 3),
+                bulu(J, M(p), M(V((.74, -.78 * abs(math.sin(q)) - .10, .51 * math.copysign(1, q) * math.cos(q)))) + M(nr) * .045, M(nr), campur(.125, .085, u / 3) * rnd.uniform(.9, 1.1), campur(.036, .025, u / 3),
                      lambda t, w_=bobot_sayap(p, s): w_, (.05 + u / 3 * .4, .12 + u / 3 * .4), .80 + rnd.uniform(-.06, .06), .05, nx=2, ny=5, ujung=.5)
         # bulu alula di pergelangan
         for i in range(4):
@@ -343,16 +465,6 @@ def bangun(geometri=False):
         l2 = sum(b for n, b in w if n == "leher2")
         if k or l2:
             J.v[i] = tuple(pusat + (V(J.v[i]) - pusat) * (1 + .34 * k + .10 * l2) + turun * (k + .55 * l2))
-    # Paruh ikut membesar 34% bersama kepala, jadi ujungnya menggantung di bawah rahang.
-    # Pangkal paruh tetap di tempat, ujungnya didekatkan: sumbu y dan z dipendekkan dari pangkal.
-    bahan_titik = np.zeros(len(J.v), "i")
-    for f_, m_ in zip(J.f, J.mat):
-        bahan_titik[list(f_)] = m_
-    pangkal = pusat + turun + V((0, .34, .026))
-    for i, w in enumerate(J.bobot):
-        if bahan_titik[i] == 2 and sum(b for n, b in w if n == "kepala") > .5:
-            p = V(J.v[i]) - pangkal
-            J.v[i] = tuple(pangkal + V((p.x * .82, p.y * .80, p.z * .72)))
     T["jambul"] = pusat + (T["jambul"] - pusat) * 1.34 + turun
     T["kepala"], T["leher2"] = pusat + turun, T["leher2"] + turun * .4
     if geometri:
@@ -658,7 +770,10 @@ def kunci(blok, jalur, waktu, nilai):
     nilai = np.asarray(nilai, "f8")
     nilai = nilai[:, None] if nilai.ndim == 1 else nilai
     for i in range(nilai.shape[1]):
-        c = act.fcurve_ensure_for_datablock(blok, jalur, index=i)
+        if hasattr(act, "fcurve_ensure_for_datablock"):
+            c = act.fcurve_ensure_for_datablock(blok, jalur, index=i)
+        else:  # Blender 4.3
+            c = act.fcurves.new(jalur, index=i)
         c.keyframe_points.add(len(waktu))
         c.keyframe_points.foreach_set("co", np.stack([waktu, nilai[:, i]], 1).ravel())
         for k in c.keyframe_points:

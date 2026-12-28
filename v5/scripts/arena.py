@@ -32,7 +32,10 @@ def lobby(A, VN):
         bpy.data.objects.remove(o)
     for o in [o for o in bpy.data.objects if o.name.startswith("col") and abs(o.location.x) < 3.6]:      # tiang lama menghalangi pintu
         bpy.data.objects.remove(o)
-    frame, wall = A.mat("kusen", (.02, .02, .025), .7, .35), A.mat("dinding", (.30, .20, .13), 0, .7)
+    frame, wall = A.mat("kusen", (.02, .02, .025), .7, .35), A.mat("dinding", (.040, .050, .078), .25, .42)
+    wall_rib = A.mat("rib dinding", (.018, .022, .032), .65, .30)
+    wall_led_b = VN.glow("led dinding biru", (.10, .48, 1.0), 2.2)
+    wall_led_w = VN.glow("led dinding hangat", (1.0, .74, .44), 1.8)
     floor = A.mat("lantai dalam", (.20, .15, .11), 0, .18)
     lamp = VN.glow("lampu dalam", (1, .72, .42), 7)
     A.cube("lantai dalam", (44, 9, .06), (0, FRONT + 5.2, .03), floor, 0)
@@ -41,6 +44,12 @@ def lobby(A, VN):
     for sx in (-1, 1):
         A.cube("plafon", (18.4, 9, .1), (sx * 12.8, FRONT + 5.2, 3.45), atap, 0)
         A.cube("dinding", (17, .2, 3.4), (sx * 12.2, FRONT + 9.2, 1.7), wall, 0)
+        for rx in range(5, 20):
+            xx = sx * rx * 1.15
+            if abs(xx) < 20.4:
+                A.cube("rib dinding", (.08, .09, 3.4), (xx, FRONT + 9.08, 1.7), wall_rib, 0)
+        A.cube("led dinding", (15.6, .035, .045), (sx * 12.2, FRONT + 9.04, 3.22), wall_led_w, 0)
+        A.cube("led dinding", (15.6, .035, .035), (sx * 12.2, FRONT + 9.04, .22), wall_led_b, 0)
     for i in range(-9, 10):
         for y in (2.6, 5.0, 7.4) if abs(i) > 1 else ():
             A.cube("lampu", (.9, .10, .03), (i * 2.1, FRONT + y, 3.38), lamp, 0)
@@ -434,7 +443,7 @@ def main():
     n, k = bpy.data.materials["road"].node_tree.nodes, bpy.data.materials["road"].node_tree.links
     c, t, r = n.new("ShaderNodeTexCoord"), n.new("ShaderNodeTexNoise"), n.new("ShaderNodeMapRange")      # genangan tidak merata setelah hujan
     t.inputs["Scale"].default_value, t.inputs["Detail"].default_value = .55, 5
-    for a, b in (("From Min", .42), ("From Max", .60), ("To Min", .05), ("To Max", .38)):
+    for a, b in (("From Min", .42), ("From Max", .60), ("To Min", .08), ("To Max", .44)):
         r.inputs[a].default_value = b
     k.new(c.outputs["Object"], t.inputs["Vector"])
     k.new(t.outputs[0], r.inputs["Value"])

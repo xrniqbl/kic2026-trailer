@@ -1,21 +1,23 @@
-"""Bangun geometri Garuda dari sumber v5k dan ukur mata serta paruh. Hanya menghitung, tanpa render.
-
-Ikut meniru pembesaran kepala 34% seperti di garuda.bangun, supaya angka yang keluar sama dengan mesh akhir.
-"""
-import collections
-import math
+"""Ukur mesh akhir dan periksa garis pandang dari kedua pupil, tanpa render."""
+import os
+from pathlib import Path
 import sys
 
 import numpy as np
 from mathutils import Vector as V
+from mathutils.bvhtree import BVHTree
 
-R = "C:/Users/Iqbal/Documents/kic2026-trailer"
-sys.path[:0] = [R + "/v5/" + (__import__("os").environ.get("SUMBER") or "cycles_v5k")]
+sumber = os.environ.get("SUMBER") or "cycles_v5k"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / sumber))
 import garuda as g
 
 J, d = g.bangun(geometri=True)
 P = np.array(J.v, "f")
-M = np.array(J.mat, "i")
+assert len(P) == len(J.uv) == len(J.bobot) == len(J.sifat)
+assert len(J.mat) == len(J.f)
+assert np.isfinite(P).all()
+assert all(abs(sum(w for _, w in baris) - 1.) < 1e-5 for baris in J.bobot)
+assert all(n in d["tulang"] for baris in J.bobot for n, _ in baris)
 # bahan: 0 bulu, 1 kulit, 2 paruh, 3 iris, 4 ekor, 5 perunggu
 MI = np.zeros(len(P), "i")
 for f_, m_ in zip(J.f, J.mat):
@@ -25,7 +27,7 @@ kepala = P[:, 1] > 1.30
 print("titik kepala", kepala.sum())
 
 
-def ukur(tag):
+def ukur():
     for n in ("Paruh", "Iris"):
         q = P[(nama == n) & kepala]
         if not len(q):
@@ -39,31 +41,19 @@ def ukur(tag):
         print(f"  iris kanan pusat {np.round(c,3)}  lebar x {iris[:,0].max()-iris[:,0].min():.3f}")
 
 
-ukur("SEBELUM pembesaran kepala")
-# tiru pembesaran kepala 34% + turun 8,3 cm dari garuda.bangun
-pusat, turun = V((0, 1.13, .34)), V((0, -.18, -.083))
-bobot = collections.defaultdict(float)
-for i, w in enumerate(J.bobot):
-    k = sum(b for n, b in w if n in ("kepala", "jambul"))
-    l2 = sum(b for n, b in w if n == "leher2")
-    if k or l2:
-        P[i] = np.array(pusat + (V(P[i]) - pusat) * (1 + .34 * k + .10 * l2) + turun * (k + .55 * l2))
-ukur("SESUDAH pembesaran kepala")
-
-# berapa banyak iris terlihat dari arah depan? tiru uji coba_mata
-from mathutils.bvhtree import BVHTree
-t = BVHTree.FromPolygons([V(p) for p in P], [tuple(f) for f in J.f])
+# bangun(geometri=True) sudah menerapkan pembesaran kepala dan perpindahan leher.
+ukur()
+bvh = BVHTree.FromPolygons(J.v, J.f)
+radius = np.asarray(J.sifat)[:, 0]
 for sx in (1, -1):
-    Q = P[(nama == "Iris") & (P[:, 0] * sx > 0) & (P[:, 1] > 1.3)]
-    c = Q.mean(0)
-    n = 0
-    for p in Q[::3]:
-        dd = V(p) - V(c)
-        if dd.length < 1e-4:
-            n += 1
-            continue
-        dd.normalize()
-        a, _, hit, _ = t.ray_cast(V(p) + dd * .06, dd, .5)
-        n += a is None
-    print(f"MATA sx={sx}: {n}/{len(Q[::3])} arah terbuka ({100*n/max(1,len(Q[::3])):.0f}%)")
-print("poligon", len(J.f), "| titik", len(J.v))
+    mata = (MI == 3) & (P[:, 0]*sx > 0)
+    pupil = P[mata & (radius < .37)]
+    assert len(pupil) > 0
+    for sudut, arah in (("depan", (0, 1, 0)), ("serong", (sx, 1, 0)), ("samping", (sx, 0, 0))):
+        arah = V(arah).normalized()
+        # Mulai tepat di atas permukaan. Abaikan hanya kornea itu sendiri.
+        n = sum(bvh.ray_cast(V(p) + arah*.0001, arah, 1.)[0] is None for p in pupil)
+        print(f"{sumber} mata {sx:+d} dari {sudut}: {n}/{len(pupil)} titik pupil terlihat")
+        if sudut == "serong":
+            assert n > .90*len(pupil), "Pupil tertutup dari arah tatapan"
+print("poligon", len(J.f), "| titik", len(J.v), "| tulang", len(d["tulang"]))

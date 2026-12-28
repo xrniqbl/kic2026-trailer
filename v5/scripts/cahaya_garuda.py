@@ -78,9 +78,21 @@ void main(){
  col+=gold*(hot*2.35+rimlight*(.045+.6*end)+edge*(.034+.33*u));
  col+=gold*(.21+.63*band)*ridge*longF*(.5+u)+gold*pow(u,12.)*(.045+.28*a*a);
  col+=sky*edge*max(-n.x,0.)*.48;
- if(id==1)col=vec3(.009,.011,.019)*light+.12*spec;
- if(id==2)col=mix(vec3(.34,.135,.026),vec3(.018,.008,.006),smoothstep(.45,.98,u))*light+vec3(1.,.72,.31)*(.5*spec+.26*edge+.08);
- if(id==3)col=vec3(.055,.58,1.)+.28*sky*edge+spec*4.;
+ if(id==1)col=mix(vec3(.009,.011,.019),vec3(.085,.033,.012),val.x)*light+.09*spec;
+ if(id==2)col=mix(vec3(.77,.395,.065),vec3(.018,.012,.015),smoothstep(.47,.88,u))*light+vec3(1.,.72,.31)*(.5*spec+.26*edge+.08);
+ if(id==3){
+   // Radius tersimpan dalam atribut nada. Serat stabil pada UV kornea.
+   float r=val.x;
+   float theta=atan(st.y-.5,st.x-.5);
+   float fibreEye=hash(floor(theta*87.));
+   fibreEye=mix(fibreEye,.5,smoothstep(.01,.06,fwidth(r)));
+   vec3 iris=mix(vec3(.27,.070,.004),vec3(1.,.62,.12),fibreEye);
+   iris=mix(iris,vec3(.018,.24,.27),smoothstep(.56,.88,r));
+   iris=mix(iris,vec3(.002,.009,.011),smoothstep(.70,.92,r));
+   float aa=min(.085,.02+fwidth(r)*.4);
+   col=mix(vec3(.001,.002,.004),iris,smoothstep(.40-aa,.40+aa,r))*(.68+.5*shade);
+   col+=sky*edge*.14+vec3(1.,.95,.85)*pow(spec,5.)*4.;
+ }
  if(id==4)col=col*.66+mix(gold,sky,.62)*(.12+.66*end);
  float moving=smoothstep(5.,29.,motion);
  col=mix(col,mid*light*.65+gold*(.10+.38*end)+sky*.045,.32*moving*wing);

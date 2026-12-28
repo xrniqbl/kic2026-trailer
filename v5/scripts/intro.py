@@ -99,22 +99,7 @@ def main():
     pines(root)
     sheets = [mist(*k) for k in ((58, -3, 150, 11, .55, 1), (40, -3, 140, 9, .60, 2), (24, -2.5, 130, 6, .50, 3), (9, -2, 90, 3.6, .38, 4),
                                  (Y1 - 20, -4, 220, 13, .80, 5), (Y1 - 38, -4, 260, 19, .75, 6), (Y1 - 60, -4, 320, 26, .65, 7), (Y1 - 88, -4, 380, 32, .55, 8))]
-    # burung melintas di depan bulan memberi ukuran
-    r = random.Random(3)
-    ink = RU.plain("burung", (.004, .006, .014), 1.)
     birds = []
-    for i in range(9):
-        w = r.uniform(.30, .45)
-        me = bpy.data.meshes.new("burung")
-        me.from_pydata([(0, -.18, 0), (0, .22, 0), (w, .02, .02), (w * 2.1, .16, 0), (-w, .02, .02), (-w * 2.1, .16, 0)], [], [(0, 2, 1), (2, 3, 1), (0, 1, 4), (4, 1, 5)])
-        me.materials.append(ink)
-        o = K.link(bpy.data.objects.new("burung", me))
-        o.shape_key_add(name="Basis")
-        k = o.shape_key_add(name="kepak")
-        k.slider_min = -1
-        for j, z in ((2, .20), (3, .55), (4, .20), (5, .55)):
-            k.data[j].co.z += z * w * 2
-        birds.append((o, V((-9 + (i % 5) * 1.7 + r.uniform(-.5, .5), -4 - (i // 5) * 2.4 + r.uniform(-1, 1), 15.5 + r.uniform(-1.2, 1.2))), r.uniform(0, 6)))
 
     cam = K.link(bpy.data.objects.new("cam", bpy.data.cameras.new("cam")))
     cam.data.clip_end = 6000                       # bulan dan gunung terjauh ikut terlihat
@@ -142,13 +127,6 @@ def main():
         for i, o in enumerate(sheets):
             o.location.x = (.05 if i % 2 else -.04) * q
             o.keyframe_insert("location", frame=q + 10)
-        for o, c, ph in birds:
-            o.location = c + V((.075 * q, -.05 * q, .25 * math.sin(q * .07 + ph)))
-            o.rotation_euler.z = -math.pi / 2 - .5
-            o.keyframe_insert("location", frame=q + 10)
-            b = o.data.shape_keys.key_blocks["kepak"]
-            b.value = math.sin(q * .62 + ph)
-            b.keyframe_insert("value", frame=q + 10)
     k = time.time()
     for q in K.urut(s, dst, q0, q1, step):
         K.ke(s, q + 10)

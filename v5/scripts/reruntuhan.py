@@ -535,6 +535,8 @@ def world(root, y0, y1):
     cu.materials.append(plain("ukir", (.95, .62, .24), .32, .85, .10))
     o = link(bpy.data.objects.new("papan", cu))
     o.location, o.rotation_euler = (0, y0 - 5.2 + .225, 6.2 - .98), (math.pi / 2, 0, math.pi)
+    o = link(bpy.data.objects.new("papan belakang", cu))      # sisi dalam gapura terlihat saat hero berjalan pulang
+    o.location, o.rotation_euler = (0, y0 - 5.2 + .095, 6.2 - .98), (math.pi / 2, 0, 0)
     hall(M, 3, 1.9, 4.6, 3.3, .30, 3, 9).done("menara", (15.5, y1 - 12, .6), math.pi + .3, (0, -.055), 1.05)
     rubble(M, 420, (-9, 9), (y1 - 4, y0 + 6), 5, lambda x, y: abs(x) > 1.7 + .5 * math.sin(y * .7)).done("puing")
     B = Build(33)      # tiang roboh dan tiang patah di tepi jalan

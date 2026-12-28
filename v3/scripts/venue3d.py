@@ -314,14 +314,21 @@ def build_stage(root, view="stage"):
     """Panggung KIC 2026 mengikuti klip lagu temanya: layar lebar, dek neon toska, tangga ambar, dua meja tim."""
     world((.004, .006, .02), 1)
     art = root + "/assets/stage/"
-    floor = A.mat("floor", (.008, .009, .014), .1, .11, bump=.03, scale=2.2)
+    floor = A.mat("floor", (.008, .009, .014), .1, .13, bump=.018, scale=2.2)
     LIP = -6.2                       # bibir depan panggung
     if view == "stage":              # penonton berdiri di lantai bawah, di depan bibir panggung
         A.cube("floor", (60, 40, .2), (0, 20 + LIP, -.1), floor, 0)
         A.cube("pit", (60, 30, .2), (0, LIP - 15, -1.25), A.mat("pit", (.01, .01, .014), 0, .7), 0)
         A.cube("lip", (60, .06, 1.15), (0, LIP - .02, -.6), A.mat("lipm", (.014, .014, .02), .4, .4), 0)
-        for i in range(-11, 12):     # pita LED putih kebiruan di bibir, bersambung tiap 2 meter
-            A.cube("liplight", (1.96, .05, .055), (i * 2, LIP - .05, -.05), bpy.data.materials.get("e0") or glow("e0", (.22, .85, .95), 4), 0)
+        for i in range(-11, 12):     # pita LED biru elektrik di bibir, bersambung tiap 2 meter
+            A.cube("liplight", (1.96, .05, .055), (i * 2, LIP - .05, -.05), bpy.data.materials.get("e0") or glow("e0", (.08, .55, 1.0), 3.0), 0)
+        apron_m = A.mat("apron_frame", (.016, .020, .030), .55, .32)
+        apron_led = glow("apron_led", (.10, .58, 1.0), 2.4)
+        A.cube("apron_center", (4.6, .09, .92), (0, LIP - .03, -.56), apron_m, .015)
+        A.cube("apron_bar_top", (4.7, .04, .03), (0, LIP - .075, -.11), apron_led, 0)
+        A.cube("apron_bar_bot", (4.7, .04, .03), (0, LIP - .075, -.99), apron_led, 0)
+        for sx in (-1, 1):
+            A.cube("apron_bar_side", (.03, .04, .91), (sx * 2.32, LIP - .075, -.55), apron_led, 0)
     else:
         A.cube("floor", (60, 70, .2), (0, -5, -.1), floor, 0)
     seam = A.mat("seam", (.002, .002, .003), 0, .8)
@@ -331,8 +338,9 @@ def build_stage(root, view="stage"):
         A.cube("seam", (30, .012, .004), (0, LIP + 2.4 * (i + 1), .0005), seam, 0)
     dark, black = A.mat("rig", (.018, .018, .024), .8, .38), A.mat("blackm", (.010, .010, .014), .2, .45)
     font = root + "/assets/fonts/Anton-400.ttf"
-    cyan, amber = glow("neon", (.0, .62, .70), 2.6), glow("amber", (1, .30, .03), 3.2)
-    blind, warm, lens_c, lens_m = glow("blind", (1, .30, .03), 4.2), glow("warm", (1, .62, .30), 5), glow("lensc", (.12, .85, 1), 9), glow("lensm", (1, .05, .65), 9)
+    cyan, amber = glow("neon", (.05, .52, 1.0), 2.3), glow("amber", (.06, .38, 1.0), 2.8)
+    stair_trim = glow("stairtrim", (.18, .66, 1.0), 2.2)
+    blind, warm, lens_c, lens_m = glow("blind", (.82, .90, 1.0), 2.8), glow("warm", (1, .62, .30), 5), glow("lensc", (.12, .85, 1), 9), glow("lensm", (1, .05, .65), 9)
     DECK, YD, YW = 1.95, 6.2, 9.0    # tinggi dek, muka dek, layar
 
     # layar utama
@@ -385,18 +393,18 @@ def build_stage(root, view="stage"):
             A.light("AREA", (sx * x, 3.28, .20), (sx * x, -3, .0), (1, .74, .44), 16, .3).data.use_shadow = False
     many(chair(black, A.mat("chairw", (.42, .47, .55), .1, .35), glow("chl", (.85, .95, 1), 5)), [((sx * 6.55 + (i - 2) * .95, 5.35, .52), 0) for sx in (-1, 1) for i in range(5)])
 
-    # tangga ambar dari lantai ke dek
+    # tangga biru elektrik dari lantai ke dek (mengikuti referensi stage KIC)
     N = 11
     for i in range(N):
         t = i / N
         z, y = DECK * (i + 1) / N, YD - .55 + (YW - YD + .2) * t
         w = IN_B - .12 + (IN_T - IN_B) * (i + 1) / N
         A.cube("step", (2 * w, (YW - YD + .2) / N + .03, DECK / N), (0, y + .13, z - DECK / N / 2), black, 0)
-        A.cube("steplight", (2 * w - .5, .012, .022), (0, y - .034, z - .030), amber, 0)
-        for sx in (-1, 1):           # zigzag ambar di kedua sisi
-            x = sx * (w - .16)
-            A.cube("zig", (.035, .014, DECK / N), (x, y - .036, z - DECK / N / 2), amber, 0)
-            A.cube("zig", (.22, .014, .035), (x + sx * .02, y - .036, z), amber, 0)
+        A.cube("steplight", (2 * w - .42, .014, .022), (0, y - .034, z - .030), amber, 0)
+        for sx in (-1, 1):           # aksen tipis biru es di kedua sisi tangga
+            x = sx * (w - .14)
+            A.cube("zig", (.025, .014, DECK / N), (x, y - .036, z - DECK / N / 2), stair_trim, 0)
+            A.cube("zig", (.11, .014, .022), (x + sx * .01, y - .036, z), stair_trim, 0)
 
     # rangka atap dan lampu sorot
     for y, z in ((3.0, 8.0), (7.6, 8.2)):
@@ -467,7 +475,7 @@ def build_stage(root, view="stage"):
     A.light("AREA", (1.6, 2.6, 3.4), (0, 0, 1.4), (1, .70, .45), 260, .9)
     A.light("AREA", (-2.2, 2.2, 2.4), (0, 0, 1.3), (.45, .55, 1), 230, .9)
     fans = crowd(root, 0 if view == "desk" else 120, (-11, 11), (-14, -6.9), "cheer", lambda x, y: abs(x - (-2.2 + 1.8 * (y + 14) / 9)) > .75, 3, -1.15)
-    fog((40, 44, 12), (0, -2, 5.9), .0068)
+    fog((40, 44, 12), (0, -2, 5.9), .0046)
     cam = A.camera((0, -5, 1.5), (0, 0, 1.3), 40, 3.2)
     for o in bpy.data.objects:   # lampu piala tidak ikut menerangi kabut: itu bercak kotak di layar
         if o.type == "LIGHT" and o.data.type == "AREA":

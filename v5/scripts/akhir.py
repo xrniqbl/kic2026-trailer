@@ -89,7 +89,7 @@ def main():
     old, _ = VN.build_stage(ROOT, "stage")
     cam = s.camera
     files = sorted(glob.glob(ROOT + "/assets/photos/*.jpg"))
-    card, bend = sheet(f"{ROOT}/assets/photos/{PHOTO}.jpg", .620, .490, ROOT + "/v5/aset/kartu.jpg", .42)
+    card, bend = sheet(f"{ROOT}/v5/aset/poster_bus_biru_kic2026.png", .620, .490, ROOT + "/v5/aset/kartu.jpg", .48)
     def frame(f):
         old(f)
         u = f / N

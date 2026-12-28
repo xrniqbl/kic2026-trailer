@@ -1,7 +1,7 @@
 """Suara film: soundtrack intro buatan sendiri (disintesis, tanpa sampel) sampai peti terbuka, hening sekejap, lalu lagu KIC masuk tepat saat tersedot.
 
 Nada dasar G# minor dan ketukan .375 detik, sama dengan lagunya, supaya potongannya terasa disengaja.
-Pakai dari folder proyek: python v5/scripts/musik.py  -> audio/film_v5d.wav dan audio/intro_sendiri.wav
+Pakai dari folder proyek: python v5/scripts/musik.py  -> audio/film_final.wav dan audio/intro_sendiri.wav
 """
 import json
 import os
@@ -10,10 +10,10 @@ import numpy as np
 from scipy.io import wavfile
 from scipy.signal import butter, fftconvolve, sosfilt
 
-SR, BUKA, AKHIR = 48000, 12.29, 115.95        # peti terbuka; panjang film
+SR, BUKA, AKHIR = 48000, 12.29, 139.95        # peti terbuka; panjang film
 HENING = 12.04                                # musik intro dipotong di sini
 KETUK, FASE = .375, .29
-ULANG = ((22.79, 16.79), (57.54, 51.54), (70.79, 64.79))      # lagu mundur 4 bar di tiga tempat yang bunyinya paling mirip, untuk dinding foto, arena, dan Garuda
+ULANG = ((66.29, 78.29), (147.29, 153.29))      # lagu utuh, maju 8 lalu 4 bar; refrain terakhir jatuh tepat saat stage muncul
 r = np.random.default_rng(2026)
 N = int(SR * (BUKA + 4))
 kering, basah = np.zeros((N, 2)), np.zeros((N, 2))
@@ -167,7 +167,7 @@ I = I[:int(BUKA * SR)]
 I = np.tanh(I / np.percentile(np.abs(I), 99.95) * .95) * .74
 
 # ---- lagu
-sr, S = wavfile.read("audio/song_long.wav")
+sr, S = wavfile.read("sources/song/song.wav")
 assert sr == SR
 S = S.astype("f8") / 32768
 x = int(.012 * SR)
@@ -183,7 +183,7 @@ lagu[:192] *= np.linspace(0, 1, 192)[:, None]
 F = np.vstack([I[:awal], lagu])
 F = F[:int(AKHIR * SR)]
 F = np.vstack([F, np.zeros((max(0, int(AKHIR * SR) - len(F)), 2))])
-for nama, d in (("film_v5d", F), ("intro_sendiri", I)):
+for nama, d in (("film_final", F), ("intro_sendiri", I)):
     wavfile.write(f"audio/{nama}.wav", SR, (np.clip(d, -1, 1) * 32767).astype("i2"))
 db = lambda a, b: round(20 * np.log10(np.sqrt((F[int(a * SR):int(b * SR)] ** 2).mean()) + 1e-6), 1)
 print("SUARA", round(len(F) / SR, 2), "detik | keras per 1,5 dtk", [db(k * 1.5 + .29, k * 1.5 + 1.79) for k in range(9)], "| hening", db(HENING + .05, BUKA - .01), "| puncak", round(np.abs(I).max(), 2), "| langkah", len(L))

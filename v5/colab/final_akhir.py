@@ -9,7 +9,7 @@ sys.argv = ["final_kendali.py", "3", "biarkan"]
 SUMBER = "/mnt/c/Users/Iqbal/Documents/kic2026-trailer/v5/colab/final_kendali.py"
 exec(compile(open(SUMBER, encoding="utf8").read().split("\nok = False\n")[0], SUMBER, "exec"))
 AKAR = os.path.dirname(os.path.dirname(D))
-BUTUH = {"kotak": (78, 367), "arena": (0, 288), "kenangan0": (0, 252), "kenangan1": (0, 252), "kenangan2": (0, 252), "panggung": (0, 180), "tangkap": (30, 178), "dinding": (0, 144), "intro": (0, 84),
+BUTUH = {"kotak": (78, 367), "arena": (0, 288), "kenangan0": (0, 252), "kenangan1": (0, 252), "kenangan2": (0, 252), "panggung": (0, 324), "garuda": (0, 576), "tangkap": (30, 178), "dinding": (0, 144), "intro": (0, 84),
          "lorong": (0, 108), "hadiah": (0, 108), "piala": (0, 108), "akhir": (0, 436)}
 
 
@@ -85,7 +85,7 @@ try:
                 if x["selesai"]:
                     catat("RAKIT", x["selesai"], x["catatan"])
                     if x["selesai"] == "BERHASIL":
-                        hasil = all([unduh_film(n, x["besar"][n[0]]) for n in (("film.mp4", "trailer-kic2026-v5c.mp4"), ("film_share.mp4", "trailer-kic2026-v5c-share.mp4"))])
+                        hasil = all([unduh_film(n, x["besar"][n[0]]) for n in (("film.mp4", "trailer-kic2026-final.mp4"), ("film_share.mp4", "trailer-kic2026-final-share.mp4"))])
                     break
     else:
         catat("MESIN TIDAK ADA")

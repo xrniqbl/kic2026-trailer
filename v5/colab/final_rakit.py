@@ -7,7 +7,7 @@ import subprocess
 import time
 
 W = "/content/kirim"
-SUARA = ["-af", "volume=-8.0dB,alimiter=limit=0.80:level=false", "-c:a", "aac", "-b:a", "256k", "-t", "109.95", "-movflags", "+faststart"]
+SUARA = ["-af", "volume=-8.0dB,alimiter=limit=0.80:level=false", "-c:a", "aac", "-b:a", "256k", "-t", "139.95", "-movflags", "+faststart"]
 t0 = time.time()
 
 
@@ -25,7 +25,7 @@ for f in ("/content/rakit_selesai.txt", "/content/silent.mp4", "/content/film.mp
 jalankan(["pip", "install", "-q", "moderngl"])
 jalankan(["python3", "v5/scripts/film5.py", "render", "/content/silent.mp4"], cwd=W, env={**os.environ, "EGL": "1", "HASIL": "/content/final"})
 for keluar, crf, maks in (("/content/film.mp4", "16", "45M"), ("/content/film_share.mp4", "21", "12M")):
-    jalankan(["ffmpeg", "-v", "error", "-y", "-i", "/content/silent.mp4", "-i", W + "/audio/film_v5c.wav", "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "slow", "-crf", crf,
+    jalankan(["ffmpeg", "-v", "error", "-y", "-i", "/content/silent.mp4", "-i", W + "/audio/film_final.wav", "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "slow", "-crf", crf,
               "-maxrate", maks, "-bufsize", str(2 * int(maks[:-1])) + "M", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", *SUARA, keluar])
 open("/content/rakit_selesai.txt", "w").write("BERHASIL")
 print("RAKIT SELESAI", round((time.time() - t0) / 60), "menit", flush=True)

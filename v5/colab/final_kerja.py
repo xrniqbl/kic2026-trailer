@@ -13,9 +13,9 @@ import zipfile
 W, OUT, KIRIM = "/content/kirim", "/content/final", "/content/unduh"
 FASE = sys.argv[1]
 # (nama, skrip, berkas, argumen, awal, akhir) dalam frame 24 fps; hanya bagian yang tampil di film
-KERJA = [("kotak", "kotak", "v5/altar.blend", [], 78, 367), ("arena", "arena", "", [], 0, 288), ("kenangan0", "kenangan", "", ["0"], 0, 252), ("panggung", "panggung", "", [], 0, 180),
+KERJA = [("kotak", "kotak", "v5/altar.blend", [], 78, 367), ("arena", "arena", "", [], 0, 288), ("kenangan0", "kenangan", "", ["0"], 0, 252), ("panggung", "panggung", "", [], 0, 324),
          ("kenangan1", "kenangan", "", ["1"], 0, 252), ("tangkap", "tangkap", "", [], 30, 178), ("dinding", "dinding", "", [], 0, 144), ("kenangan2", "kenangan", "", ["2"], 0, 252), ("intro", "intro", "", [], 0, 84),
-         ("lorong", "lorong", "", [], 0, 108), ("hadiah", "piala", "", ["hadiah"], 0, 108), ("piala", "piala", "", ["piala"], 0, 108), ("akhir", "akhir", "", [], 0, 436)]
+         ("lorong", "lorong", "", [], 0, 108), ("hadiah", "piala", "", ["hadiah"], 0, 108), ("piala", "piala", "", ["piala"], 0, 108), ("akhir", "akhir", "", [], 0, 436)] + [("garuda", "garuda_film", "/content/garuda.blend", [], 0, 576)] * 2
 BAGIAN = os.environ.get("BAGIAN", "").split()
 if BAGIAN:
     KERJA.sort(key=lambda k: BAGIAN.index(k[0]) if k[0] in BAGIAN else 99)      # bagian yang diminta dulu, sisanya menyusul dalam antrean yang sama
@@ -48,7 +48,7 @@ def pekerja(i):
             k = antre.pop(0)
         n, skrip, blend, extra, a, b = k
         T = target(k)
-        cmd = ["/content/blender/blender", "--gpu-backend", "vulkan", "-b"] + ([f"{W}/{blend}"] if blend else [])
+        cmd = ["/content/blender/blender", "--gpu-backend", "vulkan", "-b"] + ([blend if blend[0] == "/" else f"{W}/{blend}"] if blend else [])
         cmd += ["--python", f"{W}/v5/scripts/{skrip}.py", "--", W, f"{OUT}/{n}", "1920", os.environ.get("SAMPEL", "32"), "1", *extra, str(a), str(b)]
         t = time.time()
         for coba in range(12):                        # gambar yang sudah ada dilewati, jadi aman diulang

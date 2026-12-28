@@ -20,7 +20,8 @@ W, H, FPS = 1920, 1080, 60          # gambar adegan ke-j = frame 24fps ke j x 0,
 BEAT, PHASE, BAR = .375, .29, 1.5
 T_WALK, T_FACE, T_BOX, T_OPEN, T_TUN = 3.29, 6.29, 7.79, 12.29, 15.29
 CH = 10.5  # panjang tiap bab kenangan
-T_WALL, T_MEM, T_VEN, T_DYA, T_YAR, T_CUP, T_STAGE, T_CTA, T_HIT, T_END = 46.79, 52.79, 58.79, 70.79, 75.29, 79.79, 84.29, 97.79, 114.29, 115.95      # dinding foto 6 detik, arena 12 detik, stage dengan Garuda 13,5 detik
+T_WALL, T_MEM, T_GAR = 46.79, 52.79, 58.79                 # dinding foto 6 detik, lalu Garuda di Jakarta 24 detik
+T_VEN, T_DYA, T_YAR, T_CUP, T_STAGE, T_CTA, T_HIT, T_END = 82.79, 94.79, 99.29, 103.79, 108.29, 121.79, 138.29, 139.95      # arena 12 detik, stage 13,5 detik tepat di refrain terakhir
 FOV = math.radians(45)
 SITE = "C:/Users/Iqbal/Documents/hokbandung/images"
 
@@ -424,6 +425,11 @@ def s_memori(t):
     label("turn", 0, -385, 118, a, reveal=out((q - 1.5) / .8), sweep=-.3 + 1.6 * ss(q, 2.2, 3.8))
 
 
+def s_garuda(t):
+    """Garuda menembus awan, mengitari Monas dan SCBD, lalu hinggap di atap Tennis Indoor Senayan. Tanpa teks."""
+    scene5("garuda", at(t, T_GAR), 576)
+
+
 def s_venue(t):
     q = t - T_VEN
     scene5("arena", at(q), 288, 1.12)                # tenang: tanpa zoom dan kilat mengikuti ketukan
@@ -478,7 +484,7 @@ def s_cta(t):
     scene5("akhir", at(t, T_CTA), 436)
 
 
-SCENES = [(0, s_walk_a), (T_WALK, s_walk_b), (T_FACE, s_face), (T_BOX, s_box), (T_TUN, s_tunnel), (T_WALL, s_wall), (T_MEM, s_memori), (T_VEN, s_venue),
+SCENES = [(0, s_walk_a), (T_WALK, s_walk_b), (T_FACE, s_face), (T_BOX, s_box), (T_TUN, s_tunnel), (T_WALL, s_wall), (T_MEM, s_memori), (T_GAR, s_garuda), (T_VEN, s_venue),
           (T_DYA, s_desk), (T_YAR, s_prize), (T_CUP, s_cup), (T_STAGE, s_stage), (T_CTA, s_cta)]
 # (awal, akhir) adegan bergerak cepat yang butuh motion blur lebih rapat
 FAST = [(T_OPEN, T_TUN - .1), (T_WALL - .1, T_WALL + 1.6), (T_MEM - .95, T_MEM + .9)] + [(a, a + 1.4) for a in (T_CUP, T_STAGE)] + [(T_STAGE + 8.9, T_STAGE + 9.8)]
@@ -523,7 +529,7 @@ def render(t):
     elif T_MEM - .92 < t < T_MEM:
         suck, ctr = 1.45 * ss(t, T_MEM - .92, T_MEM) ** 1.35, center(t)
     flash, col = 0., (1.6, 1.4, 1.8)
-    for t0, up, dn, c in ((T_TUN, .38, .7, (1.5, 1.3, 1.9)), (T_MEM, .22, .55, (1.8, 1.35, .8)), (T_VEN, .24, .50, (1.0, .90, .74)), *((a, .04, .30, (1.0, 1.1, 1.8)) for a in (T_DYA, T_YAR, T_CUP, T_STAGE)),
+    for t0, up, dn, c in ((T_TUN, .38, .7, (1.5, 1.3, 1.9)), (T_MEM, .22, .55, (1.8, 1.35, .8)), (T_GAR, .24, .50, (1.0, .90, .74)), (T_VEN, .30, .60, (1.0, .82, .62)), *((a, .04, .30, (1.0, 1.1, 1.8)) for a in (T_DYA, T_YAR, T_CUP, T_STAGE)),
                           *((T_TUN + CH * c, .16, .45, (1.5, 1.2, 1.7)) for c in (1, 2)), (T_CTA, .06, .40, (1.7, 1.4, .9))):
         if t0 - up < t < t0 + dn:
             flash, col = (ss(t, t0 - up, t0) if t < t0 else (1 - (t - t0) / dn) ** 2.2), c
@@ -535,12 +541,12 @@ def render(t):
             radial += .30 * (ss(t, a - .22, a) if t < a else 1 - ss(t, a, a + .45)) if a - .22 < t < a + .45 else 0
     elif T_MEM <= t < T_MEM + .8:
         radial = .30 * (1 - ss(t, T_MEM, T_MEM + .8))
-    elif T_VEN - .5 < t < T_VEN:
-        radial = .14 * ss(t, T_VEN - .5, T_VEN)
+    elif T_GAR - .5 < t < T_GAR:
+        radial = .14 * ss(t, T_GAR - .5, T_GAR)
     GESERAN = 0.
     lb = .055 * (1 - ss(t, T_TUN, T_TUN + .8)) if t < T_MEM else 0.
     hit = sum(math.exp(-(t - a) * 7) for a in (T_OPEN, T_MEM - .92, T_MEM, T_DYA, T_YAR, T_CUP, T_STAGE, T_CTA, T_HIT) if t >= a)
-    if T_VEN <= t < T_DYA:                            # arena tidak bergetar
+    if T_GAR <= t < T_DYA:                            # Garuda dan arena tidak bergetar
         hit = 0.
     fade = ss(t, 0, .5) * (1 - ss(t, T_END - .75, T_END - .08))
     pas(POST, final, acc, b1=1, b2=2, suck=suck, center=ctr, flash=flash, fcol=col, radial=radial, bar=lb, fade=fade, t=t, bloom=.70,

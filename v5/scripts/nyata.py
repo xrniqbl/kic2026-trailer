@@ -166,7 +166,7 @@ def gunung(root, pusat, arah_bulan, skala=.24, kosong=84., n=318, tegak=1.6):
     foto.image, foto.projection, foto.projection_blend = bpy.data.images.load(root + "/v5/dl/marble_cliff_03/diff.jpg", check_existing=True), "BOX", .3
     mp.inputs["Scale"].default_value = (.045,) * 3
     tajuk.inputs["Scale"].default_value, tajuk.inputs["Randomness"].default_value = .55, 1.
-    campur.data_type, campur.blend_type, campur.inputs[0].default_value, campur.inputs[7].default_value = "RGBA", "MULTIPLY", 1., (.42, .46, .52, 1)
+    campur.data_type, campur.blend_type, campur.inputs[0].default_value, campur.inputs[7].default_value = "RGBA", "MULTIPLY", 1., (.22, .27, .36, 1)
     l.new(geo.outputs["Position"], mp.inputs[0])
     l.new(mp.outputs[0], foto.inputs[0])
     l.new(foto.outputs[0], campur.inputs[6])
@@ -175,7 +175,7 @@ def gunung(root, pusat, arah_bulan, skala=.24, kosong=84., n=318, tegak=1.6):
     der2.inputs["Scale"].default_value, der2.inputs["Detail"].default_value = .9, 8
     lereng.inputs["From Min"].default_value, lereng.inputs["From Max"].default_value = .42, .66
     warna.data_type = gelap.data_type = "RGBA"
-    warna.inputs[6].default_value, warna.inputs[7].default_value = (.17, .18, .19, 1), (.020, .034, .022, 1)      # batu di lereng curam, hutan di lereng landai
+    warna.inputs[6].default_value, warna.inputs[7].default_value = (.12, .14, .18, 1), (.012, .022, .020, 1)      # batu di lereng curam, hutan di lereng landai
     gelap.blend_type, gelap.inputs[0].default_value = "MULTIPLY", .85
     bump.inputs["Strength"].default_value, bump.inputs["Distance"].default_value = .9, 1.6
     b.inputs["Roughness"].default_value, b.inputs["Specular IOR Level"].default_value = .95, .15
@@ -198,7 +198,7 @@ def gunung(root, pusat, arah_bulan, skala=.24, kosong=84., n=318, tegak=1.6):
     l.new(tinggi.outputs[0], bump.inputs["Height"])
     l.new(bump.outputs[0], b.inputs["Normal"])
     udara.interpolation_type = "SMOOTHERSTEP"             # makin jauh makin menyatu dengan udara malam
-    udara.inputs["From Min"].default_value, udara.inputs["From Max"].default_value, udara.inputs["To Max"].default_value = 30, 900, .88
+    udara.inputs["From Min"].default_value, udara.inputs["From Max"].default_value, udara.inputs["To Max"].default_value = 18, 380, .90
     kab.inputs[0].default_value, kab.inputs[1].default_value = (*KABUT, 1), 1.
     l.new(cam.outputs["View Distance"], udara.inputs["Value"])
     l.new(udara.outputs[0], mix.inputs[0])
@@ -206,16 +206,41 @@ def gunung(root, pusat, arah_bulan, skala=.24, kosong=84., n=318, tegak=1.6):
     l.new(kab.outputs[0], mix.inputs[2])
     l.new(mix.outputs[0], out.inputs["Surface"])
     me.materials.append(mt)
-    pohon = pindai(root, "shrub_04", "LOD2")
+    pohon = lereng_malam(pindai(root, "shrub_04", "LOD2"))
     N = np.empty(len(co) * 3, "f4")
     me.vertices.foreach_get("normal", N)
     N, R = N.reshape(-1, 3), R.ravel()
-    pilih = np.flatnonzero((R > kosong + 6) & (R < 230) & (N[:, 2] > .50) & (co[:, 2] > -2))
-    pilih = r.choice(pilih, min(1500, len(pilih)), False, p=(1 / R[pilih] ** 2) / (1 / R[pilih] ** 2).sum())
+    pilih = np.flatnonzero((R > kosong + 6) & (R < 230) & (N[:, 2] > .42) & (co[:, 2] > -2))
+    pilih = r.choice(pilih, min(2400, len(pilih)), False, p=(1 / R[pilih] ** 2) / (1 / R[pilih] ** 2).sum())
     for j in pilih:
         x, y, z = co[j]
         taruh("pohon", pohon[int(r.integers(len(pohon)))], (x + r.uniform(-1.8, 1.8), y + r.uniform(-1.8, 1.8), z - .9), r.uniform(0, 6.3), float(r.uniform(11, 23))).visible_shadow = False
     return link(bpy.data.objects.new("gunung", me))
+
+
+def lereng_malam(M):
+    """Salinan semak untuk lereng jauh: gelap, dingin, dan larut ke udara malam seperti gunungnya."""
+    M, salin = [q.copy() for q in M], {}
+    for q in M:
+        for i, m in enumerate(q.materials):
+            if not m:
+                continue
+            if m.name not in salin:
+                z = salin[m.name] = m.copy()
+                n, l = z.node_tree.nodes, z.node_tree.links
+                for h in n:
+                    if h.type == "HUE_SAT":
+                        h.inputs["Saturation"].default_value, h.inputs["Value"].default_value = .30, .30
+                b = next((x for x in n if x.type == "BSDF_PRINCIPLED"), None)
+                if b:                                         # pancaran warna kabut menurut jarak; sela daun tetap tembus karena alpha milik bahan yang sama
+                    c, u = n.new("ShaderNodeCameraData"), n.new("ShaderNodeMapRange")
+                    u.interpolation_type = "SMOOTHERSTEP"
+                    u.inputs["From Min"].default_value, u.inputs["From Max"].default_value, u.inputs["To Max"].default_value = 18, 380, .90
+                    l.new(c.outputs["View Distance"], u.inputs["Value"])
+                    b.inputs["Emission Color"].default_value = (*KABUT, 1)
+                    l.new(u.outputs[0], b.inputs["Emission Strength"])
+            q.materials[i] = salin[m.name]
+    return M
 
 
 ASET = {}

@@ -80,7 +80,7 @@ def main():
     L = []
     for x, col in ((-6, (.05, .75, 1)), (0, (1, .80, .64)), (6, (1, .10, .70))):
         L.append((A.light("AREA", (x, LIP + 1.2, 4.2), (x * 1.1, LIP - 5, PIT + 1), col, 900, 3.5), x))
-        L[-1][0].data.volume_factor = .15
+        L[-1][0].data.volume_factor = 0       # lampu penonton tidak menerangi kabut: itu kotak abu-abu di langit-langit
     back = A.light("AREA", (0, -19, 6), (0, -10, 0), (.30, .42, 1), 320, 7)
     back.data.volume_factor = 0
     lampu = [o for o in bpy.data.objects if o.type == "LIGHT"]
