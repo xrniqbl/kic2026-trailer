@@ -200,16 +200,16 @@ def bangun(geometri=False):
                  (0, .06), campur(.30, .74, kecil) + rnd.uniform(-.08, .08), .038, nx=2, ny=6, ujung=.7, meruncing=.62)
         y += L * .235
         baris += 1
-    # paruh berkait
+    # paruh berkait: lebih pendek dan tidak menjuntai sampai bawah rahang
     kep = lambda t, p: [("kepala", 1.)]
-    tabung(J, *rapat([(0, 1.49, .400), (0, 1.56, .412), (0, 1.63, .410), (0, 1.69, .388), (0, 1.735, .345), (0, 1.752, .292), (0, 1.745, .245), (0, 1.734, .212)],
-                     [(.088, .084), (.077, .078), (.062, .068), (.046, .055), (.031, .040), (.018, .025), (.008, .011), (.001, .001)]), kep, .9, 20, 2)
-    tabung(J, *rapat([(0, 1.49, .322), (0, 1.56, .316), (0, 1.625, .304), (0, 1.67, .296)], [(.064, .032), (.052, .026), (.032, .017), (.003, .002)]), kep, .8, 14, 2)
+    tabung(J, *rapat([(0, 1.49, .398), (0, 1.545, .404), (0, 1.605, .399), (0, 1.655, .373), (0, 1.688, .330), (0, 1.700, .288), (0, 1.694, .256), (0, 1.684, .238)],
+                     [(.086, .080), (.074, .072), (.059, .062), (.044, .050), (.030, .036), (.018, .023), (.008, .010), (.001, .001)]), kep, .9, 20, 2)
+    tabung(J, *rapat([(0, 1.49, .322), (0, 1.548, .316), (0, 1.598, .305), (0, 1.636, .298)], [(.062, .030), (.050, .025), (.031, .016), (.003, .002)]), kep, .8, 14, 2)
     for sx in (-1, 1):
-        c = V((sx * .147, 1.435, .457))                      # mata dan alis
+        c = V((sx * .150, 1.440, .461))                      # mata duduk di permukaan kepala, menonjol sedikit
         # Rongga gelap, iris, pupil, dan pantulan kornea. Arah tatapan serong ke depan.
         arah = V((sx*.82,.56,.085)).normalized()
-        for r, panjang, jarak, m in ((.045,.033,-.005,1),(.032,.016,.020,3),(.015,.005,.033,1),(.005,.003,.039,3)):
+        for r, panjang, jarak, m in ((.049,.020,.004,1),(.038,.014,.024,3),(.021,.005,.036,1),(.007,.003,.042,3)):
             K = np.linspace(-1.55,1.55,13)
             titik = c + arah * jarak + (V((0,-.005,.009)) if r<.01 else V())
             tabung(J,[titik+arah*(panjang*math.sin(q)) for q in K],
@@ -217,8 +217,8 @@ def bangun(geometri=False):
         # Lubang hidung pada kedua sisi pangkal paruh
         pp = V((sx*.068,1.583,.427))
         tabung(J,[pp + V((0,u*.016,.0)) for u in (-1,0,1)],[(.002,.001),(.008,.007),(.001,.001)],kep,.08,10,1)
-        for k in range(5):
-            bulu(J, V((sx * (.092 + .016 * k), 1.53 - .035 * k, .477 + .008 * k)), V((sx * .34, -1, .18 + .035 * k)), V((sx * .3, 0, 1)), .17 + .03 * k, .024, lambda t: [("kepala", 1.)], (0, .05), .95, .16, nx=2, ny=6)
+        for k in range(3):                                   # alis: lebih sedikit dan lebih pendek, tidak menutupi mata
+            bulu(J, V((sx * (.098 + .014 * k), 1.512 - .026 * k, .487 + .005 * k)), V((sx * .40, -1, .10 + .022 * k)), V((sx * .3, 0, 1)), .085 + .014 * k, .019, lambda t: [("kepala", 1.)], (0, .05), .95, .16, nx=2, ny=6)
     # jambul
     for i in range(15):
         t = i / 14 * 2 - 1
@@ -343,6 +343,16 @@ def bangun(geometri=False):
         l2 = sum(b for n, b in w if n == "leher2")
         if k or l2:
             J.v[i] = tuple(pusat + (V(J.v[i]) - pusat) * (1 + .34 * k + .10 * l2) + turun * (k + .55 * l2))
+    # Paruh ikut membesar 34% bersama kepala, jadi ujungnya menggantung di bawah rahang.
+    # Pangkal paruh tetap di tempat, ujungnya didekatkan: sumbu y dan z dipendekkan dari pangkal.
+    bahan_titik = np.zeros(len(J.v), "i")
+    for f_, m_ in zip(J.f, J.mat):
+        bahan_titik[list(f_)] = m_
+    pangkal = pusat + turun + V((0, .34, .026))
+    for i, w in enumerate(J.bobot):
+        if bahan_titik[i] == 2 and sum(b for n, b in w if n == "kepala") > .5:
+            p = V(J.v[i]) - pangkal
+            J.v[i] = tuple(pangkal + V((p.x * .82, p.y * .80, p.z * .72)))
     T["jambul"] = pusat + (T["jambul"] - pusat) * 1.34 + turun
     T["kepala"], T["leher2"] = pusat + turun, T["leher2"] + turun * .4
     if geometri:
