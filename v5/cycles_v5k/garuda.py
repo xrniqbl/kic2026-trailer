@@ -698,21 +698,22 @@ def pose(d, i, G, sim):
     # kaki: terlipat saat terbang, turun saat berhenti
     for s, sx in (("R", 1), ("L", -1)):
         D["kaki" + s] = D["badan"] @ di(T["kaki" + s], rot("X", campur(-104, -34, H) + H * 3 * math.sin(t[i] * 1.9 + sx)) @ rot("Y", sx * campur(0, -7, H)))
-    # juntai: titik hasil simulasi di dunia dikembalikan ke ruang burung
-    balik = Matrix.LocRotScale(V(P[i]), Quaternion(R[i]), V((besar[i],) * 3)).inverted()
+    # juntai: tiap ruas menyusul putaran badan dengan jeda yang membesar ke ujung, ditambah gelombang angin
+    qb, kini = dasar.to_quaternion(), Quaternion(R[i])
     for j, (nama, N, _) in enumerate(d["juntai"]):
-        Qw = [balik @ V(p) for p in sim["titik"][i][j]]
-        atas = V((0, 0, 1))
+        sendi, gz, gx = dasar @ V(N[0]), 0., 0.
         for k, n in enumerate(nama):
-            y = -(Qw[k + 1] - Qw[k]).normalized()
-            z = (atas - y * atas.dot(y)).normalized()
-            atas = z
-            x = y.cross(z)
-            y0 = -(N[k + 1] - N[k]).normalized()
-            z0 = V((0, 0, 1))
-            x0 = y0.cross(z0)
-            Rk = Matrix((x, y, z)).transposed() @ Matrix((x0, y0, z0))
-            D[n] = Matrix.Translation(Qw[k]) @ Rk.to_4x4() @ Matrix.Translation(-N[k])
+            u = (k + 1) / len(nama)
+            x = max(0., i - .31 * u * HZ)
+            x0 = int(x)
+            dulu = Quaternion(R[x0]).slerp(Quaternion(R[min(len(t) - 1, x0 + 1)]), x - x0)
+            susul = Quaternion().slerp(kini.inverted() @ dulu, .55)
+            kuat = campur(1., .62, H) * (.35 + u)
+            gz += 1.8 * kuat * math.sin(4.2 * t[i] - k * .66 + j * 1.3)
+            gx += 1.8 * kuat * math.sin(4.9 * t[i] - k * .60 + j * .8) + 2.2 * m * laju(1.6 + 1.1 * u) * (1 - H)
+            Rk = susul @ qb @ rot("Z", gz).to_quaternion() @ rot("X", gx).to_quaternion()
+            D[n] = Matrix.Translation(sendi) @ Rk.to_matrix().to_4x4() @ Matrix.Translation(-V(N[k]))
+            sendi = D[n] @ V(N[k + 1])
     return D
 
 

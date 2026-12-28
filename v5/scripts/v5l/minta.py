@@ -69,8 +69,8 @@ def minta(kali=170):
     for n in range(kali):
         if hidup():
             return alat()
-        for g in ("A100", "L4"):                             # L4 di Colab hanya punya satu bentuk mesin, yaitu yang RAM-nya besar
-            k, o = colab("new", "-s", S, "--gpu", g, batas=330)
+        for g in ("A100", "G4", "L4") + (("T4+",) if n >= 5 else ()):      # A100 dulu, lalu yang terbaik di bawahnya; T4 hanya bila lama tidak dapat
+            k, o = colab("new", "-s", S, "--gpu", g.rstrip("+"), *(["--high-mem"] if g[-1] == "+" else []), batas=330)
             if hidup():
                 catat("DAPAT", g)
                 return alat()
