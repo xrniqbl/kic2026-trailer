@@ -6,7 +6,7 @@ tugas.json: {"nama": "...", "kirim": {"lokal/relatif": "/content/tujuan"}, "peri
 import sys
 
 PILIH, BERKAS = sys.argv[1], sys.argv[2:]          # nama sendiri: MODE dan SISA ditimpa oleh uji_jalan.py yang dimuat di bawah
-if PILIH not in ("minta", "tugas", "lihat", "mati"):
+if PILIH not in ("minta", "tugas", "tugas_sewa", "lihat", "mati"):
     raise SystemExit("MODE TIDAK DIKENAL " + PILIH + "; tidak ada yang dilakukan")
 sys.argv = ["uji_jalan.py", "tunggu"]
 SUMBER = "/mnt/c/Users/Iqbal/Documents/kic2026-trailer/v5/colab/uji_jalan.py"
@@ -174,6 +174,9 @@ def tugas(berkas):
 if PILIH == "minta":
     catat("SIAP" if minta() else "TIDAK DAPAT")
 elif PILIH == "tugas":
+    catat("HASIL", tugas(BERKAS[0]))
+elif PILIH == "tugas_sewa":                              # sesi terpisah: sewa mesin dulu, baru jalankan tugas
+    catat("SIAP" if minta(kali=12) else "TIDAK DAPAT")
     catat("HASIL", tugas(BERKAS[0]))
 elif PILIH == "lihat":
     catat("HIDUP", hidup())

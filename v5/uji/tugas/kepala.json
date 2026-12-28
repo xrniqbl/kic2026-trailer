@@ -1,0 +1,11 @@
+{
+ "nama": "kepala",
+ "kirim": {
+  "v5/hasil/v5l/kepala.zip": "/content/kepala.zip"
+ },
+ "perintah": "set -e\nmkdir -p /content/kepala\ncd /content/kepala\npython3 -c \"import zipfile; zipfile.ZipFile('/content/kepala.zip').extractall('.')\"\nB=/content/blender45/blender\n$B -b /content/v5l/Garuda-v5l.blend --python-exit-code 1 --python lukis_kepala.py -- /content/kepala 48",
+ "ambil": [
+  "/content/kepala/*.png"
+ ],
+ "batas": 1800
+}
