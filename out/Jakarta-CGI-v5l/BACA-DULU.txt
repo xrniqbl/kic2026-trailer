@@ -1,0 +1,20 @@
+SKRIP JAKARTA CGI (Blender 4.2 - 4.5, Cycles)
+
+URUTAN
+  1. Taruh semua mesh gedung OSM di koleksi bernama persis: SCBD_Buildings
+  2. Tab Scripting > Open > pilih berkas > Run Script, berurutan:
+       kic_landmark.py   membuat Monas dan Tennis Indoor Senayan (lewati bila sudah punya model sendiri)
+       kic_scbd.py       kaca, jendela, debu, dan detail atap untuk SCBD_Buildings
+       kic_lookdev.py    AgX, kabut, matahari 12 derajat, kamera, compositor
+  3. Simpan berkas, lalu render di Google Colab. Skrip tidak memulai render sendiri.
+
+YANG SERING DIUBAH (baris paling atas tiap skrip)
+  METER          satuan Blender per meter. 1.0 bila scene memakai meter asli.
+  NYALA          bagian jendela yang menyala (kic_scbd.py)
+  KABUT          kerapatan kabut (kic_lookdev.py)
+  ELEVASI        tinggi matahari dalam derajat (kic_lookdev.py)
+
+CATATAN
+  Detail atap disembunyikan di viewport supaya ringan, dan muncul saat render.
+  Tekstur 4K marmer dan beton dipakai bila variabel KIC_TEKSTUR menunjuk ke foldernya. Tanpa itu, bahan prosedural dipakai.
+  Ketiga skrip aman dijalankan ulang.

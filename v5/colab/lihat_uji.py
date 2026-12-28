@@ -1,0 +1,2 @@
+import subprocess
+print(subprocess.run("ls -la /content/uji/*/ /content/hasil.zip | tail -25; pgrep -xc blender; tail -qn 2 /content/uji/*/log*.txt | cut -c1-160; grep -hE 'Error|line [0-9]|^GARUDA|^GEDUNG|^KOTA|^GAMBAR' /content/uji/*/log*.txt | cut -c1-200 | tail -20; nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader; uptime", shell=True, capture_output=True, text=True).stdout)

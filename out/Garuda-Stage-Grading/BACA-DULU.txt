@@ -1,0 +1,24 @@
+GARUDA DI STAGE KIC DAN COLOR GRADING (Blender 4.2 ke atas)
+
+SIMPAN SALINAN SCENE DULU. Kedua skrip tidak memulai render dan boleh dijalankan ulang.
+
+A. kic_stage.py - terbang, kamera, lampu (240 frame, 24 fps)
+1. Simpan ketiga berkas .py di folder yang sama.
+2. Buka scene stage yang berisi "Hero_Garuda" dan "Piala_KIC".
+3. Scripting > Open > kic_stage.py > Run Script.
+Kepakan sayap datang dari animasi rangka model Anda; skrip ini hanya menggerakkan badannya.
+kic_kolosal.py jangan dijalankan di scene stage. Berkas itu hanya dipakai untuk membuat pita emas dan bara.
+
+Yang bisa digeser, ada di atas skrip:
+RADIUS, GESER, PUTARAN   lebar, pusat, dan jumlah putaran terbang
+TINGGI                   tinggi awal dan tinggi saat memutar
+MELAYANG                 jarak burung dari puncak piala (4 meter)
+MODEL_MENGHADAP          ganti bila burung terbang mundur atau menyamping
+PENONTON                 arah penonton dari piala
+LENSA, ORBIT, MIRING     lensa, putaran akhir, kemiringan kamera
+GETAR                    kuat guncangan; 0 = tanpa guncangan
+
+B. kic_grading.py - warna Teal & Golden Hour
+Jalankan paling akhir di setiap scene, supaya semua adegan memakai warna yang sama. Compositor lama diganti.
+Buka tab Compositing, lalu render satu gambar untuk melihat hasilnya di Backdrop.
+Lebih gelap atau terang: ubah EKSPOSUR. Petunjuk lain ada di baris paling atas skrip.

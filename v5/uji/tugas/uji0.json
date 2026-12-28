@@ -1,0 +1,11 @@
+{
+ "nama": "uji0",
+ "kirim": {
+  "v5/hasil/v5l/kaki.zip": "/content/kaki.zip"
+ },
+ "perintah": "set -e\nmkdir -p /content/kaki /content/uji0\nmkdir -p /content/b53\n[ -x /content/b53/blender ] || (curl -sSL -o /content/b53.tar.xz https://download.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz && tar -xf /content/b53.tar.xz -C /content/b53 --strip-components=1)\ncd /content/kaki\npython3 -c \"import zipfile; zipfile.ZipFile('/content/kaki.zip').extractall('.')\"\n/content/b53/blender -b --factory-startup --python-exit-code 1 --python lukis_kaki.py -- /content/kaki /content/uji0 48",
+ "ambil": [
+  "/content/uji0/*.png"
+ ],
+ "batas": 2400
+}

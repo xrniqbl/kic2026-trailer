@@ -1,0 +1,12 @@
+LOOK SINEMATIK GARUDA (Blender 4.2 ke atas, Cycles)
+
+SIMPAN SALINAN SCENE DULU. Bahan burung, langit, kamera aktif, pengaturan render, dan compositor diganti. Kabut lama disembunyikan.
+
+1. Buka scene berisi "Hero_Garuda" dan "Tennis_Indoor_Senayan".
+2. Pindah ke frame saat burung sudah bertengger.
+3. Scripting > Open > kic_look_garuda.py > Run Script. Skrip tidak memulai render dan boleh dijalankan ulang.
+4. Baca baris "BAHAN" di konsol. Bila mata atau paruh tidak dikenali, tambahkan namanya di daftar BAGIAN.
+
+Cara mengganti nama objek dan mengatur terang-gelap tertulis di baris paling atas skrip.
+
+Skrip mengubah tampilan, bukan bentuk. Ukiran mahkota, jumlah bulu, dan pose tetap mengikuti model Anda.

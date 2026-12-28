@@ -1,0 +1,11 @@
+{
+ "nama": "uji4",
+ "kirim": {
+  "v5/hasil/v5l/baru.zip": "/content/baru.zip"
+ },
+ "perintah": "set -e\nmkdir -p /content/uji4\ncd /content/v5l\npython3 -c \"import zipfile; zipfile.ZipFile('/content/baru.zip').extractall('.')\"\nB=/content/blender45/blender\n$B -b --python-exit-code 1 --python lukis_baru.py -- tennis /content/uji4 64 || echo TENNIS GAGAL\n$B -b --disable-autoexec Garuda.blend --python-exit-code 1 --python rakit.py -- /content/v5l/Garuda-uji4.blend\n$B -b Garuda-uji4.blend --python-exit-code 1 --python lukis_baru.py -- malam /content/uji4 64",
+ "ambil": [
+  "/content/uji4/*.png"
+ ],
+ "batas": 2400
+}

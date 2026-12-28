@@ -1,0 +1,4 @@
+{"nama": "t1", "kirim": ["v5/scripts/garuda.py", "v5/scripts/jakarta.py"], "batas": 480, "perintah": [
+ ["--factory-startup", "--python", "{W}/v5/scripts/garuda.py", "--", "{O}/g.jpg", "3.2,5.1,10.5"],
+ ["--factory-startup", "--python", "{W}/v5/scripts/garuda.py", "--", "{O}/d.jpg", "10.9", "dekat"],
+ ["--factory-startup", "--python", "{W}/v5/scripts/jakarta.py", "--", "{W}", "{O}/k", "sudirman,monas,senayan,tinggi"]]}

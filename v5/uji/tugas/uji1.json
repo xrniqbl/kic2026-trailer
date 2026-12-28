@@ -1,0 +1,12 @@
+{
+ "nama": "uji1",
+ "kirim": {
+  "v5/hasil/v5l/skrip.zip": "/content/skrip.zip",
+  "out/Garuda-Jakarta-v5k.zip": "/content/v5k.zip"
+ },
+ "perintah": "set -e\nmkdir -p /content/v5l /content/uji1\ncd /content/v5l\npython3 -c \"import zipfile; zipfile.ZipFile('/content/skrip.zip').extractall('.'); zipfile.ZipFile('/content/v5k.zip').extract('Garuda.blend')\"\n/content/blender45/blender -b --python-exit-code 1 --python lukis_blok.py -- /content/uji1 64 || echo BLOK GAGAL\npython3 aset_mesin.py /content/v5l/tekstur\nB=/content/blender45/blender\n$B -b --disable-autoexec Garuda.blend --python-exit-code 1 --python rakit.py -- /content/v5l/Garuda-v5l.blend\n$B -b Garuda-v5l.blend --python-exit-code 1 --python lukis_look.py -- /content/uji1 96 436,444,503 || echo LOOK GAGAL\n$B -b Garuda-v5l.blend --python-exit-code 1 --python lukis.py -- /content/uji1 48 100 14,46,110,230,300,335,385,416,432,500",
+ "ambil": [
+  "/content/uji1/*.png"
+ ],
+ "batas": 14000
+}

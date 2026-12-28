@@ -1,0 +1,20 @@
+BLOK KOTA JAKARTA (gaya SCBD - Sudirman), Blender 4.2 - 4.5, Cycles
+
+1. Buka Blender, tab Scripting > Open > kic_blok.py > Run Script (Alt+P).
+2. Kota muncul di koleksi "KIC | Blok Jakarta", skala meter. Skrip tidak memulai render.
+3. Boleh dijalankan ulang: isi koleksi lama diganti, objek lain tidak disentuh.
+   Kamera aktif, langit, dan pengaturan render scene ikut diganti. Pakai berkas baru bila scene Anda sudah berisi.
+
+PENGATURAN DI ATAS SKRIP
+BENIH    susunan kota; ganti angkanya untuk kota yang lain
+BLOK     jumlah blok sepanjang jalan
+BARIS    deret blok di tiap sisi jalan
+LANTAI   lantai terendah dan tertinggi (15, 50)
+NYALA    bagian ruangan yang lampunya menyala
+KABUT    kerapatan kabut
+ELEVASI, ARAH    posisi matahari
+
+SATU GEDUNG SAJA (dari skrip lain di folder yang sama)
+import random, kic_blok
+kic_blok.gedung("podium", random.Random(5), lantai=40)
+Pilihan: bertingkat, lengkung, kembar, podium

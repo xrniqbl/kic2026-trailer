@@ -1,0 +1,11 @@
+{
+ "nama": "uji2",
+ "kirim": {
+  "v5/hasil/v5l/stage.zip": "/content/stage.zip"
+ },
+ "perintah": "set -e\nmkdir -p /content/stage /content/uji2 /content/b53\ncd /content/stage\npython3 -c \"import zipfile; zipfile.ZipFile('/content/stage.zip').extractall('.')\"\n[ -x /content/b53/blender ] || (curl -sSL -o /content/b53.tar.xz https://download.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz && tar -xf /content/b53.tar.xz -C /content/b53 --strip-components=1)\n/content/b53/blender -b --factory-startup --python-exit-code 1 --python v5/scripts/v5l/lukis_stage.py -- /content/stage /content/uji2 64 14,60,100,124,146,172,205,238",
+ "ambil": [
+  "/content/uji2/*.png"
+ ],
+ "batas": 3600
+}

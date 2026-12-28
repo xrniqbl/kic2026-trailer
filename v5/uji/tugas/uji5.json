@@ -1,0 +1,11 @@
+{
+ "nama": "uji5",
+ "kirim": {
+  "v5/hasil/v5l/baru5.zip": "/content/baru5.zip"
+ },
+ "perintah": "set -e\nmkdir -p /content/uji5 /content/v5l5\ncd /content/v5l5\npython3 -c \"import zipfile; zipfile.ZipFile('/content/baru5.zip').extractall('.')\"\nB=/content/blender45/blender\n$B -b --python-exit-code 1 --python lukis_baru.py -- tennis /content/uji5 40 || echo TENNIS GAGAL\nFRAME_MALAM=385,500 $B -b /content/v5l/Garuda-uji4.blend --python-exit-code 1 --python lukis_baru.py -- malam /content/uji5 40",
+ "ambil": [
+  "/content/uji5/*.png"
+ ],
+ "batas": 3000
+}

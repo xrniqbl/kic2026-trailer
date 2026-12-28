@@ -1,0 +1,23 @@
+GARUDA KOLOSAL DAN SUASANA GBK (Blender 4.2 ke atas, Cycles)
+
+SIMPAN SALINAN SCENE DULU. Skrip mengubah skala dan waktu animasi, mengganti kamera, bahan awan, dan compositor.
+
+1. Buka scene yang berisi "Hero_Garuda" (dengan Follow Path) dan "Tennis_Indoor_Senayan".
+2. Scripting > Open > kic_kolosal.py > Run Script. Tunggu sampai muncul "GARUDA KOLOSAL selesai" di konsol.
+3. Buka dan jalankan kic_gbk.py.
+Keduanya boleh dijalankan ulang dan tidak memulai render. Nama objek lain bisa ditambahkan di daftar BURUNG dan STADION.
+
+kic_kolosal.py
+RASIO     bentang sayap dibanding lebar atap (1.2)
+LAMBAT    pengali durasi gerak; 2 = dua kali lebih lambat
+LENSA     lensa shot awan, kota, stadion (26, 24, 28 mm)
+GETAR     kuat guncangan kamera
+POTONG    frame pergantian shot; None = otomatis
+HINDARI   nama tugu yang harus dilewati di atasnya
+
+kic_gbk.py
+WATT_PILAR, WATT_LANGIT   daya lampu
+SUHU      warna lampu pilar (3200 Kelvin)
+BASAH     luas genangan plaza
+KABUT     tebal udara di sekitar stadion
+MATAHARI  contoh (5.0, -1.5): matahari terbenam selama shot stadion; None = langit tidak diubah
